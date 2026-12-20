@@ -10,6 +10,8 @@ export const uiTerms = [
   { key: 'action.review', sv: 'Repetera', en: 'Review', zh: '复习', pinyin: 'fùxí' },
   { key: 'review.title', sv: 'Repetition', en: 'Review', zh: '复习', pinyin: 'fùxí' },
   { key: 'review.complete', sv: 'Repetition klar', en: 'Review complete', zh: '复习完成', pinyin: 'fùxí wánchéng' },
+  { key: 'review.passComplete', sv: 'Pass klart', en: 'Session complete', zh: '本轮完成', pinyin: 'běn lún wánchéng' },
+  { key: 'action.nextReviewPass', sv: 'Kör ett pass till', en: 'Start another session', zh: '再复习一轮', pinyin: 'zài fùxí yì lún' },
   { key: 'action.learn', sv: 'Lär dig', en: 'Learn', zh: '学习', pinyin: 'xuéxí' },
   { key: 'action.practice', sv: 'Öva', en: 'Practice', zh: '练习', pinyin: 'liànxí' },
   { key: 'action.back', sv: 'Tillbaka', en: 'Back', zh: '返回', pinyin: 'fǎnhuí' },

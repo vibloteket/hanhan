@@ -1,20 +1,19 @@
 import { html } from '../html.js';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { allItems, itemById } from '../content/packs.js';
-import { canTypeHanzi, updateCard } from '../srs.js';
+import { canTypeHanzi, dueCards, updateCard } from '../srs.js';
 import { answerReviewQueue, createReviewQueue, groupHanziTypingLast, reviewProgressLabel } from '../reviewQueue.js';
 import { Button } from '../components/Button.js';
 import { UiText } from '../components/UiText.js';
 import { ExerciseCard } from '../components/ExerciseCard.js';
 
 export function ReviewScreen({ progress, setProgress, go }) {
-  const initialQueue = useMemo(() => createReviewQueue(progress, allItems), []);
-  const [queue, setQueue] = useState(initialQueue);
-  const [answeredCount, setAnsweredCount] = useState(0);
+  const [queue, setQueue] = useState(() => createReviewQueue(progress, allItems));
+  const [passSize, setPassSize] = useState(queue.length);
   const [deferredCount, setDeferredCount] = useState(0);
   const [typingPromptHandled, setTypingPromptHandled] = useState(false);
   const [hanziBlockStarted, setHanziBlockStarted] = useState(false);
-  // Defer card updates until we leave the review screen
+  // Keep the exercise context stable until the pass ends.
   const pendingCards = useRef({});
   const homeButtonRef = useRef(null);
   const currentEntry = queue[0];
@@ -23,25 +22,37 @@ export function ReviewScreen({ progress, setProgress, go }) {
   const showHanziTransition = currentEntry?.kind === 'type-hanzi' && !hanziBlockStarted;
   const canOfferHanziTyping = progress.settings.hanziTyping === null
     && progress.completedLessons.length >= 2
-    && initialQueue.some((entry) => entry.skill === 'recall-hanzi'
+    && queue.some((entry) => entry.skill === 'recall-hanzi'
       && (progress.cards[entry.cardId]?.correctStreak || 0) >= 2
       && canTypeHanzi(itemById[entry.itemId], allItems));
 
-  // Flush pending card updates to real progress when leaving
-  useEffect(() => {
-    return () => {
-      const updates = pendingCards.current;
-      if (!Object.keys(updates).length) return;
-      setProgress((currentProgress) => ({
-        ...currentProgress,
-        cards: { ...currentProgress.cards, ...updates },
-      }));
-    };
-  }, []);
+  function flushPass() {
+    const updates = pendingCards.current;
+    if (!Object.keys(updates).length) return;
+    pendingCards.current = {};
+    setProgress((currentProgress) => ({
+      ...currentProgress,
+      cards: { ...currentProgress.cards, ...updates },
+    }));
+  }
+
+  useEffect(() => flushPass, []);
 
   useEffect(() => {
-    if (initialQueue.length && !currentEntry) homeButtonRef.current?.focus();
-  }, [initialQueue.length, currentEntry]);
+    if (passSize && !currentEntry) homeButtonRef.current?.focus();
+  }, [passSize, currentEntry]);
+
+  const hasMoreDue = !currentEntry && dueCards(progress, allItems).length > 0;
+
+  function startNextPass() {
+    const nextQueue = createReviewQueue(progress, allItems);
+    if (!nextQueue.length) return;
+    setQueue(nextQueue);
+    setPassSize(nextQueue.length);
+    setDeferredCount(0);
+    setHanziBlockStarted(false);
+    window.scrollTo({ top: 0 });
+  }
 
   function chooseHanziTyping(enabled) {
     setTypingPromptHandled(true);
@@ -69,13 +80,12 @@ export function ReviewScreen({ progress, setProgress, go }) {
     const cardResult = result.correct && (currentEntry.attempts || 0) > 0 ? { ...result, hard: true } : result;
     const updated = updateCard(oldCard, cardResult);
     pendingCards.current[currentEntry.cardId] = updated;
-    if (!result.correct && (currentEntry.attempts || 0) >= 1) {
+    if (!result.correct && (currentEntry.attempts || 0) === 0) {
       setDeferredCount((value) => value + 1);
     }
-    setQueue((currentQueue) => answerReviewQueue(currentQueue, result));
-    if ((currentEntry.attempts || 0) === 0 && result.correct) {
-      setAnsweredCount((value) => value + 1);
-    }
+    const nextQueue = answerReviewQueue(queue, result);
+    setQueue(nextQueue);
+    if (!nextQueue.length) flushPass();
   }
 
   return html`
@@ -84,7 +94,7 @@ export function ReviewScreen({ progress, setProgress, go }) {
         <button class="brand-mark mini" onClick=${() => go('home')} aria-label="Hem"><img src="./assets/icons/icon.svg?v=84" alt="" /></button>
         <${Button} progress=${progress} labelKey="action.back" kind="ghost" onClick=${() => go('home')} />
         <span class="focus-spacer"></span>
-        <span class="pill">${reviewProgressLabel(answeredCount, queue.length)}</span>
+        <span class="pill">${reviewProgressLabel(passSize - queue.length, queue.length)}</span>
       </div>
       <h1><${UiText} progress=${progress} id="review.title" /></h1>
 
@@ -107,7 +117,7 @@ export function ReviewScreen({ progress, setProgress, go }) {
           <p class="typing-transition-example">Skriv pinyin och välj tecknen: <strong>fuxi → <span class="hanzi">复习</span></strong></p>
           <${Button} progress=${progress} labelKey="action.continue" onClick=${() => setHanziBlockStarted(true)} />
         </section>
-      ` : !initialQueue.length ? html`
+      ` : !passSize ? html`
         <section class="exercise-card complete-card">
           <h2>Inget att repetera just nu</h2>
           <p>Gör en ny lektion eller kom tillbaka senare.</p>
@@ -121,9 +131,10 @@ export function ReviewScreen({ progress, setProgress, go }) {
         />
       ` : html`
         <section class="exercise-card complete-card">
-          <h2><${UiText} progress=${progress} id="review.complete" /></h2>
-          <p>${deferredCount ? `${deferredCount} svåra kort kommer tillbaka senare.` : 'Bra jobbat. Om du missade något fick det komma tillbaka i samma runda.'}</p>
-          <${Button} buttonRef=${homeButtonRef} progress=${progress} labelKey="nav.home" onClick=${() => go('home')} />
+          <h2><${UiText} progress=${progress} id=${hasMoreDue || deferredCount ? 'review.passComplete' : 'review.complete'} /></h2>
+          <p>${deferredCount ? `${deferredCount} svåra kort får förtur när de är redo igen.` : 'Bra jobbat.'}</p>
+          ${hasMoreDue ? html`<${Button} progress=${progress} labelKey="action.nextReviewPass" onClick=${startNextPass} />` : null}
+          <${Button} buttonRef=${homeButtonRef} progress=${progress} labelKey="nav.home" kind=${hasMoreDue ? 'secondary' : 'primary'} onClick=${() => go('home')} />
         </section>
       `}
     </section>

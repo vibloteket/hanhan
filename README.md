@@ -28,7 +28,7 @@ Framstegen sparas lokalt i webbläsaren. HànHàn kräver inget konto, har ingen
 
 - Svenska → förenklad kinesiska med pinyin
 - Korta lektioner med tecken, ord och termer från appens gränssnitt
-- Repetition med enkel intervallrepetition (SRS)
+- Intervallrepetition (SRS) i pass på upp till 25 olika kort. Missade kort får förtur när de är redo igen.
 - Ett gränssnitt som gradvis övergår från svenska till kinesiska
 - Lokal lagring av framsteg i webbläsaren
 - Export och import av säkerhetskopior i JSON-format

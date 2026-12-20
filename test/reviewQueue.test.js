@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { answerReviewQueue, createReviewQueue, currentReviewItem, groupHanziTypingLast, reviewProgressLabel, shuffleEntries } from '../src/reviewQueue.js';
-import { cardId } from '../src/srs.js';
+import { cardId, dueCards, updateCard } from '../src/srs.js';
 
 const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
 const itemById = Object.fromEntries(items.map((item) => [item.id, item]));
@@ -54,6 +54,49 @@ test('review queue excludes future skill cards', () => {
     [cardId('a', 'recognize-meaning')]: card('a', 'recognize-meaning', '2099-01-01T10:00:00.000Z'),
   } };
   assert.deepEqual(createReviewQueue(progress, [items[0]], noShuffle), []);
+});
+
+test('a pass prioritizes ready retries and fills up to 25 with the oldest waiting cards', () => {
+  const now = new Date('2026-01-03T00:00:00Z');
+  const items = Array.from({ length: 32 }, (_, i) => ({ id: `item-${i}` }));
+  const ids = items.map(({ id }) => cardId(id, 'recognize-meaning'));
+  const cards = Object.fromEntries(items.map(({ id }, i) => [ids[i], card(
+    id, 'recognize-meaning', new Date(Date.parse('2026-01-01') + i * 60_000).toISOString(),
+  )]));
+  cards[ids[28]].lastResult = { correct: false };
+  cards[ids[29]].lastResult = { correct: true, hard: true };
+  cards[ids[30]].lastResult = { correct: true };
+  cards[ids[31]] = updateCard(cards[ids[31]], { correct: false }, now);
+
+  const queue = createReviewQueue({ cards }, items, () => 0, now);
+  assert.equal(dueCards({ cards }, items, now).length, 31);
+  assert.deepEqual(queue.slice(0, 2).map((entry) => entry.cardId), [ids[29], ids[28]]);
+  assert.deepEqual(new Set(queue.slice(2).map((entry) => entry.cardId)), new Set(ids.slice(0, 23)));
+});
+
+test('the next pass uses updated schedules and includes a missed card once it is ready', () => {
+  const now = new Date('2026-01-03T00:00:00Z');
+  const items = Array.from({ length: 50 }, (_, i) => ({ id: `item-${i}` }));
+  const ids = items.map(({ id }) => cardId(id, 'recognize-meaning'));
+  const cards = Object.fromEntries(items.map(({ id }, i) => [ids[i], card(id, 'recognize-meaning', '2026-01-01T00:00:00Z')]));
+  const first = createReviewQueue({ cards }, items, noShuffle, now);
+  assert.deepEqual(first.map((entry) => entry.cardId), ids.slice(0, 25));
+
+  first.forEach(({ cardId }, i) => { cards[cardId] = updateCard(cards[cardId], { correct: i !== 0 }, now); });
+  const nextIdsAt = (time) => createReviewQueue({ cards }, items, noShuffle, new Date(time)).map((entry) => entry.cardId);
+  assert.deepEqual(nextIdsAt('2026-01-03T00:14:59Z'), ids.slice(25));
+  assert.deepEqual(nextIdsAt('2026-01-03T00:15:00Z'), [ids[0], ...ids.slice(25, 49)]);
+});
+
+test('more than 25 ready retries still fit within the pass limit, oldest first in selection', () => {
+  const now = new Date('2026-01-03T00:00:00Z');
+  const items = Array.from({ length: 27 }, (_, i) => ({ id: `item-${i}` }));
+  const ids = items.map(({ id }) => cardId(id, 'recognize-meaning'));
+  const cards = Object.fromEntries(items.map(({ id }, i) => [ids[i], {
+    ...card(id, 'recognize-meaning', new Date(Date.parse('2026-01-01') + i * 60_000).toISOString()),
+    lastResult: { correct: false },
+  }]));
+  assert.deepEqual(createReviewQueue({ cards }, [...items].reverse(), noShuffle, now).map((entry) => entry.cardId), ids.slice(0, 25));
 });
 
 test('review queue can shuffle entries', () => {

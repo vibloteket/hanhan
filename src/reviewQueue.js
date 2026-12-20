@@ -1,5 +1,7 @@
 import { dueCards } from './srs.js';
 
+export const REVIEW_PASS_SIZE = 25;
+
 export function shuffleEntries(entries, rng = Math.random) {
   const shuffled = [...entries];
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
@@ -16,15 +18,18 @@ export function groupHanziTypingLast(entries) {
   ];
 }
 
-export function createReviewQueue(progress, items, rng = Math.random) {
-  const entries = dueCards(progress, items).map(({ item, cardId, skill, kind }) => ({
-    cardId,
-    itemId: item.id,
-    skill,
-    kind,
-    attempts: 0,
-  }));
-  return groupHanziTypingLast(shuffleEntries(entries, rng));
+export function createReviewQueue(progress, items, rng = Math.random, now = new Date()) {
+  const retries = [];
+  const regular = [];
+  // dueCards is oldest first. Select before shuffling so older cards are not skipped.
+  for (const { item, card, cardId, skill, kind } of dueCards(progress, items, now)) {
+    const result = card.lastResult;
+    const bucket = result?.correct === false || result?.hard ? retries : regular;
+    bucket.push({ cardId, itemId: item.id, skill, kind, attempts: 0 });
+  }
+  const selectedRetries = shuffleEntries(retries.slice(0, REVIEW_PASS_SIZE), rng);
+  const selectedRegular = shuffleEntries(regular.slice(0, REVIEW_PASS_SIZE - selectedRetries.length), rng);
+  return groupHanziTypingLast([...selectedRetries, ...selectedRegular]);
 }
 
 export function currentReviewItem(queueEntries, itemById) {
