@@ -31,6 +31,21 @@ test('one mastered review item backs both the action and heading labels', () => 
   assert.equal(uiLabel(progress, 'review.title'), '复习');
 });
 
+test('home review counts inherit the language and mastery of the taught labels', () => {
+  const progress = { settings: { uiMode: 'dynamic' } };
+  assert.equal(uiLabel(progress, 'action.reviewCards', { count: 25 }), 'Repetera 25 kort');
+  assert.equal(uiLabel(progress, 'review.totalDue', { count: 222 }), '222 att repetera totalt');
+
+  progress.completedLessons = ['app-ui-basics/review-actions', 'app-ui-basics/word-list-status'];
+  assert.equal(uiLabel(progress, 'action.reviewCards', { count: 7 }), '复习 7 张卡片 (Repetera 7 kort)');
+  progress.cards = {
+    'ui-review/recognize-meaning': { correctStreak: 4 },
+    'ui-due/recognize-meaning': { correctStreak: 4 },
+  };
+  assert.equal(uiLabel(progress, 'action.reviewCards', { count: 25 }), '复习 25 张卡片');
+  assert.equal(uiLabel(progress, 'review.totalDue', { count: 222 }), '共 222 张要复习');
+});
+
 test('updated-lesson labels unlock through the revised continue lesson', () => {
   const legacyProgress = {
     completedLessons: ['app-ui-basics/continue-lesson'],

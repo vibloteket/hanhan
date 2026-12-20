@@ -8,6 +8,8 @@ export const uiTerms = [
   { key: 'action.start', sv: 'Starta', en: 'Start', zh: '开始', pinyin: 'kāishǐ' },
   { key: 'action.continue', sv: 'Fortsätt', en: 'Continue', zh: '继续', pinyin: 'jìxù' },
   { key: 'action.review', sv: 'Repetera', en: 'Review', zh: '复习', pinyin: 'fùxí' },
+  { key: 'action.reviewCards', learningKey: 'action.review', sv: 'Repetera {count} kort', en: 'Review {count} cards', zh: '复习 {count} 张卡片', pinyin: 'fùxí {count} zhāng kǎpiàn' },
+  { key: 'review.totalDue', learningKey: 'status.due', sv: '{count} att repetera totalt', en: '{count} due in total', zh: '共 {count} 张要复习', pinyin: 'gòng {count} zhāng yào fùxí' },
   { key: 'review.title', sv: 'Repetition', en: 'Review', zh: '复习', pinyin: 'fùxí' },
   { key: 'review.complete', sv: 'Repetition klar', en: 'Review complete', zh: '复习完成', pinyin: 'fùxí wánchéng' },
   { key: 'review.passComplete', sv: 'Pass klart', en: 'Session complete', zh: '本轮完成', pinyin: 'běn lún wánchéng' },

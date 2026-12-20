@@ -40,11 +40,12 @@ function displayTemplates(progress, key) {
   const term = uiTermByKey[key];
   if (!term) return null;
   const mode = progress?.settings?.uiMode || 'dynamic';
-  const unlocked = isUnlocked(progress, key);
+  const learningKey = term.learningKey || key;
+  const unlocked = isUnlocked(progress, learningKey);
 
   if (mode === 'sv' || (!unlocked && mode !== 'zh-all')) return [term.sv];
   if (mode === 'zh' || mode === 'zh-all') return [term.zh];
-  if (isMasteredUiKey(progress, key)) return [term.zh];
+  if (isMasteredUiKey(progress, learningKey)) return [term.zh];
   return [term.zh, term.sv];
 }
 
@@ -85,6 +86,6 @@ export function uiHint(progress, key, values = {}) {
   const term = uiTermByKey[key];
   if (!term) return '';
   const mode = progress?.settings?.uiMode || 'dynamic';
-  if ((mode !== 'zh-all' && !isUnlocked(progress, key)) || mode === 'sv') return '';
+  if ((mode !== 'zh-all' && !isUnlocked(progress, term.learningKey || key)) || mode === 'sv') return '';
   return `${interpolate(term.sv, values)} · ${interpolate(term.pinyin, values)}`;
 }

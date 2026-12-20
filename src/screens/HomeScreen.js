@@ -1,6 +1,8 @@
 import { html } from '../html.js';
 import { packs, findNextLesson, allItems, getLesson } from '../content/packs.js';
 import { dueCards } from '../srs.js';
+import { REVIEW_PASS_SIZE } from '../reviewQueue.js';
+import { uiLabel } from '../uiText.js';
 import { Button } from '../components/Button.js';
 import { UiText } from '../components/UiText.js';
 
@@ -12,6 +14,8 @@ export function HomeScreen({ progress, setProgress, go }) {
     ? { packId: progress.activeSession.packId, lessonId: progress.activeSession.lessonId }
     : findNextLesson(progress);
   const dueCount = dueCards(progress, allItems).length;
+  const passSize = Math.min(dueCount, REVIEW_PASS_SIZE);
+  const passLabel = passSize ? uiLabel(progress, 'action.reviewCards', { count: passSize }) : null;
   const shouldReviewNext = !activeLesson && dueCount > 0;
   const completedCount = progress.completedLessons.length;
   const learnedItemCount = new Set(Object.values(progress.cards).map((card) => card.itemId)).size;
@@ -30,9 +34,9 @@ export function HomeScreen({ progress, setProgress, go }) {
       <div class="hero-actions">
         ${activeLesson ? html`
           <${Button} progress=${progress} labelKey="action.continue" onClick=${() => go('lesson', next)} />
-          <${Button} progress=${progress} labelKey="action.review" kind="secondary" onClick=${() => go('review')} />
+          <${Button} progress=${progress} labelKey=${passLabel ? null : 'action.review'} kind="secondary" onClick=${() => go('review')}>${passLabel}<//>
         ` : shouldReviewNext ? html`
-          <${Button} progress=${progress} labelKey="action.review" onClick=${() => go('review')} />
+          <${Button} progress=${progress} labelKey=${passLabel ? null : 'action.review'} onClick=${() => go('review')}>${passLabel}<//>
           ${next ? html`
             <button class="button secondary" onClick=${() => go('lesson', next)}>
               <span class="inline-label-combo"><${UiText} progress=${progress} id="action.next" /><span aria-hidden="true">·</span><${UiText} progress=${progress} id="lesson.title" /></span>
@@ -40,9 +44,9 @@ export function HomeScreen({ progress, setProgress, go }) {
           ` : null}
         ` : next ? html`
           <${Button} progress=${progress} labelKey=${completedCount ? 'action.continue' : 'action.start'} onClick=${() => go('lesson', next)} />
-          <${Button} progress=${progress} labelKey="action.review" kind="secondary" onClick=${() => go('review')} />
+          <${Button} progress=${progress} labelKey=${passLabel ? null : 'action.review'} kind="secondary" onClick=${() => go('review')}>${passLabel}<//>
         ` : html`
-          <${Button} progress=${progress} labelKey="action.review" onClick=${() => go('review')} />
+          <${Button} progress=${progress} labelKey=${passLabel ? null : 'action.review'} onClick=${() => go('review')}>${passLabel}<//>
         `}
       </div>
     </section>
@@ -61,8 +65,9 @@ export function HomeScreen({ progress, setProgress, go }) {
     ` : null}
 
     <section class="stats-grid">
-      <button class="stat-card clickable" onClick=${() => go('review')}>
-        <strong>${dueCount}</strong><span><${UiText} progress=${progress} id="status.due" /></span>
+      <button class="stat-card clickable review-stat" onClick=${() => go('review')}>
+        <strong>${passLabel || html`<${UiText} progress=${progress} id="action.review" />`}</strong>
+        <span>${uiLabel(progress, 'review.totalDue', { count: dueCount })}</span>
       </button>
       <button class="stat-card clickable" onClick=${() => go('lessons')}>
         <strong>${completedCount}</strong><span><${UiText} progress=${progress} id="lesson.complete" /> · <${UiText} progress=${progress} id="lesson.title" /></span>
