@@ -150,13 +150,25 @@ export const appUiBasics = {
     },
     {
       id: 'review-actions',
+      revision: 2,
       titleSv: 'Repetera',
-      descriptionSv: 'Bara repetitionsknappen, så lektionen blir kortare.',
-      unlocksUiKeys: ['action.review', 'review.title'],
+      descriptionSv: 'Lär dig att starta en repetition och köra ett pass till.',
+      unlocksUiKeys: ['action.review', 'review.title', 'action.nextReviewPass'],
+      uiKeyRevisions: { 'action.nextReviewPass': 2 },
       practiceModes: ['type-pinyin'],
       items: [
         { id: 'ui-practice-study-char', sv: 'öva / studera', hanzi: '习', pinyin: 'xí', allowHanziTyping: false, notesSv: 'Andra tecknet i 复习. Används här som en byggsten och tränas inte med fri teckeninmatning.' },
         { id: 'ui-review', sv: 'repetera / repetition', hanzi: '复习', pinyin: 'fùxí', uiKeys: ['action.review', 'review.title'], components: [{ hanzi: '习', pinyin: 'xí', sv: 'öva / studera' }] },
+        {
+          id: 'ui-next-review-pass',
+          sv: 'kör ett pass till',
+          hanzi: '再复习一轮',
+          pinyin: 'zài fùxí yì lún',
+          uiKey: 'action.nextReviewPass',
+          addedInRevision: 2,
+          notesSv: '再 betyder ”igen” och 一轮 betyder ”ett varv” eller ”ett pass”. Samma mönster finns i 再试一次 (zài shì yí cì): ”försök en gång till”.',
+          components: [{ hanzi: '复习', pinyin: 'fùxí', sv: 'repetera' }],
+        },
       ],
     },
     {

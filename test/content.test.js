@@ -101,6 +101,19 @@ test('review action and heading share one study item', () => {
   assert.deepEqual(reviewItems[0].uiKeys, ['action.review', 'review.title']);
 });
 
+test('the Repetera supplement adds only the extra-pass phrase', () => {
+  const lesson = getLesson('app-ui-basics', 'review-actions');
+  assert.equal(lesson.revision, 2);
+  assert.deepEqual(lessonItemsForRevision(lesson, 0).map((item) => item.hanzi), ['习', '复习', '再复习一轮']);
+  const [phrase, ...rest] = lessonItemsForRevision(lesson, 1);
+  assert.deepEqual(rest, []);
+  assert.equal(phrase.uiKey, 'action.nextReviewPass');
+  assert.equal(phrase.hanzi, uiTermByKey[phrase.uiKey].zh);
+  assert.equal(phrase.pinyin, uiTermByKey[phrase.uiKey].pinyin);
+  assert.equal(lessonUiKeysForRevision(lesson, 1).includes(phrase.uiKey), false);
+  assert.equal(lessonUiKeysForRevision(lesson, 2).includes(phrase.uiKey), true);
+});
+
 test('correct streak lesson follows known answer and correct components', () => {
   const lessons = packs.find((pack) => pack.id === 'app-ui-basics')?.lessons || [];
   const streakIndex = lessons.findIndex((lesson) => lesson.id === 'correct-streak');

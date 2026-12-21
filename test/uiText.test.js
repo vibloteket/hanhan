@@ -31,6 +31,16 @@ test('one mastered review item backs both the action and heading labels', () => 
   assert.equal(uiLabel(progress, 'review.title'), '复习');
 });
 
+test('the extra-pass button switches languages after the Repetera supplement', () => {
+  const key = 'app-ui-basics/review-actions';
+  const previous = { completedLessons: [key], settings: { uiMode: 'dynamic' } };
+  const updated = { ...previous, lessonMeta: { [key]: { revision: 2 } } };
+  const mastered = { ...updated, cards: { 'ui-next-review-pass/recognize-meaning': { correctStreak: 4 } } };
+  assert.equal(uiLabel(previous, 'action.nextReviewPass'), 'Kör ett pass till');
+  assert.equal(uiLabel(updated, 'action.nextReviewPass'), '再复习一轮 (Kör ett pass till)');
+  assert.equal(uiLabel(mastered, 'action.nextReviewPass'), '再复习一轮');
+});
+
 test('home review counts inherit the language and mastery of the taught labels', () => {
   const progress = { settings: { uiMode: 'dynamic' } };
   assert.equal(uiLabel(progress, 'action.reviewCards', { count: 25 }), 'Repetera 25 kort');
