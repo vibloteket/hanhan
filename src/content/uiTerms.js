@@ -46,6 +46,8 @@ export const uiTerms = [
   { key: 'action.searchWordList', sv: 'Sök i ordlistan', en: 'Search the word list', zh: '搜索词表', pinyin: 'sōusuǒ cíbiǎo' },
   { key: 'feedback.correct', sv: 'Rätt', en: 'Correct', zh: '对', pinyin: 'duì' },
   { key: 'feedback.wrong', sv: 'Fel', en: 'Wrong', zh: '错', pinyin: 'cuò' },
+  { key: 'feedback.youWrote', sv: 'Du skrev', en: 'You wrote', zh: '你写的是', pinyin: 'nǐ xiě de shì' },
+  { key: 'feedback.correctAnswer', sv: 'Rätt svar', en: 'Correct answer', zh: '正确答案', pinyin: 'zhèngquè dá’àn' },
 
   { key: 'status.due', sv: 'Att repetera', en: 'Due', zh: '要复习', pinyin: 'yào fùxí' },
   { key: 'status.inProgress', sv: 'Pågående', en: 'In progress', zh: '进行中', pinyin: 'jìnxíng zhōng' },

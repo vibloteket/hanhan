@@ -103,6 +103,9 @@ export function ExerciseCard({ progress, step, onAnswer, onIntroDone }) {
     finish(isPinyin ? isCorrectPinyin(input, item) : isCorrectHanzi(input, item), mode);
   }
 
+  const showTypedMistake = !isMc && result && !result.correct && result.given.trim();
+  const answerLang = isPinyin ? 'zh-Latn' : 'zh';
+
   return html`
     <section class=${`exercise-card ${mode === 'type-hanzi' ? 'hanzi-typing-card' : ''}`}>
       <div class="eyebrow">${isMc
@@ -145,12 +148,19 @@ export function ExerciseCard({ progress, step, onAnswer, onIntroDone }) {
       ${result ? html`
         <div class=${`result ${result.correct ? 'correct' : 'wrong'}`}>
           <strong><${UiText} progress=${progress} id=${result.correct ? 'feedback.correct' : 'feedback.wrong'} />${result.correct ? '!' : ''}</strong>
-          <div class="answer-summary">
-            ${!result.correct ? html`<span class="answer-prefix"><${UiText} progress=${progress} id="term.answer" />:</span>` : null}
-            <span class="hanzi answer-hanzi" lang="zh">${item.hanzi}</span>
-            <span class="answer-pinyin">${item.pinyin}</span>
-            <span>${item.sv}</span>
-          </div>
+          ${showTypedMistake ? html`
+            <div class="answer-comparison">
+              <div><span class="answer-prefix"><${UiText} progress=${progress} id="feedback.youWrote" />:</span> <bdi class="answer-given" lang=${answerLang}>${result.given}</bdi></div>
+              <div><span class="answer-prefix"><${UiText} progress=${progress} id="feedback.correctAnswer" />:</span> <strong lang=${answerLang}>${isPinyin ? item.pinyin : item.hanzi}</strong> · ${item.sv}</div>
+            </div>
+          ` : html`
+            <div class="answer-summary">
+              ${!result.correct ? html`<span class="answer-prefix"><${UiText} progress=${progress} id="term.answer" />:</span>` : null}
+              <span class="hanzi answer-hanzi" lang="zh">${item.hanzi}</span>
+              <span class="answer-pinyin">${item.pinyin}</span>
+              <span>${item.sv}</span>
+            </div>
+          `}
         </div>
         <${Button} buttonRef=${nextButtonRef} progress=${progress} labelKey="action.next" onClick=${next} />
       ` : null}

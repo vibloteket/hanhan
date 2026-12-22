@@ -107,6 +107,8 @@ button.stat-card { min-width: 0; text-align: left; color: inherit; cursor: point
 .result.wrong { background: #fff0ee; color: var(--red-dark); }
 .answer-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 9px; color: var(--ink); }
 .answer-prefix { color: var(--muted); }
+.answer-comparison { min-width: 0; overflow-wrap: anywhere; }
+.answer-given { white-space: pre-wrap; }
 .answer-hanzi { font-size: 1.25rem; font-weight: 900; }
 .answer-pinyin { color: var(--red-dark); font-weight: 800; }
 .complete-card { text-align: center; }
