@@ -250,6 +250,14 @@ test('multi-character items build on an earlier learned component', () => {
 });
 
 
+test('the 要复习 study card explains 要 without changing the queue labels', () => {
+  const item = allItems.find((candidate) => candidate.id === 'ui-due');
+  assert.equal(item.sv, 'behöver repeteras');
+  assert.match(item.notesSv, /要 betyder här ”behöva” eller ”ska”/);
+  assert.equal(uiTermByKey[item.uiKey].sv, 'Att repetera');
+  assert.equal(uiTermByKey['review.totalDue'].sv, '{count} att repetera totalt');
+});
+
 test('learning meanings do not smuggle UI context into 已学', () => {
   const item = allItems.find((candidate) => candidate.id === 'ui-learned-cards');
   assert.ok(item, 'ui-learned-cards should exist');

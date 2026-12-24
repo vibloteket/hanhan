@@ -253,7 +253,7 @@ export const appUiBasics = {
         { id: 'ui-language-char', sv: 'språk', hanzi: '语', pinyin: 'yǔ', notesSv: 'Första tecknet i 语言.' },
         { id: 'ui-language', sv: 'språk', hanzi: '语言', pinyin: 'yǔyán', uiKey: 'status.language', components: [{ hanzi: '语', pinyin: 'yǔ', sv: 'språk' }, { hanzi: '言', pinyin: 'yán', sv: 'tal / ord' }] },
         { id: 'ui-need-char', sv: 'behöva / ska', hanzi: '要', pinyin: 'yào', notesSv: 'Första tecknet i 要复习.' },
-        { id: 'ui-due', sv: 'att repetera', hanzi: '要复习', pinyin: 'yào fùxí', uiKey: 'status.due', components: [{ hanzi: '要', pinyin: 'yào', sv: 'behöva / ska' }, { hanzi: '复习', pinyin: 'fùxí', sv: 'repetera' }] },
+        { id: 'ui-due', sv: 'behöver repeteras', hanzi: '要复习', pinyin: 'yào fùxí', uiKey: 'status.due', notesSv: '要 betyder här ”behöva” eller ”ska”. 复习 betyder ”repetera”. I appens kö betyder 要复习 att korten behöver repeteras. Med en person som subjekt kan det betyda ”behöver repetera”, som i 我今天要复习 (”Jag behöver repetera idag”).', components: [{ hanzi: '要', pinyin: 'yào', sv: 'behöva / ska' }, { hanzi: '复习', pinyin: 'fùxí', sv: 'repetera' }] },
         { id: 'ui-already-char', sv: 'redan', hanzi: '已', pinyin: 'yǐ', notesSv: 'Första tecknet i 已学: redan.' },
         {
           id: 'ui-learned-cards',

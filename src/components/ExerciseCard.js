@@ -151,7 +151,7 @@ export function ExerciseCard({ progress, step, onAnswer, onIntroDone }) {
           ${showTypedMistake ? html`
             <div class="answer-comparison">
               <div><span class="answer-prefix"><${UiText} progress=${progress} id="feedback.youWrote" />:</span> <bdi class="answer-given" lang=${answerLang}>${result.given}</bdi></div>
-              <div><span class="answer-prefix"><${UiText} progress=${progress} id="feedback.correctAnswer" />:</span> <strong lang=${answerLang}>${isPinyin ? item.pinyin : item.hanzi}</strong> · ${item.sv}</div>
+              <div><span class="answer-prefix"><${UiText} progress=${progress} id="feedback.correctAnswer" />:</span> <strong lang=${answerLang}>${isPinyin ? item.pinyin : item.hanzi}</strong>${isPinyin ? '' : html` <span lang="zh-Latn">(${item.pinyin})</span>`} · ${item.sv}</div>
             </div>
           ` : html`
             <div class="answer-summary">
